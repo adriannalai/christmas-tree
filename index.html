@@ -15,29 +15,71 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; height: 100%; overflow: hidden;
-    background: #060a18;
+    background: #000000;
     font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
     color: var(--cream);
   }
   #scene { position: fixed; inset: 0; display: block; touch-action: none; }
 
-  /* 裝飾標題：左上角 */
+  /* 裝飾標題：頂部中央，兩行金色優雅襯線字 */
   #title {
-    position: fixed; top: max(14px, env(safe-area-inset-top)); left: 20px;
-    z-index: 5; pointer-events: none; user-select: none;
+    position: fixed; top: max(14px, env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%); z-index: 5; pointer-events: none; user-select: none;
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic; font-weight: 700;
     font-size: clamp(30px, 5vw, 52px); line-height: 1.05;
-    color: var(--gold);
+    color: var(--gold); text-align: center;
     text-shadow: 0 0 18px rgba(255, 190, 60, 0.75), 0 2px 10px rgba(0,0,0,0.6);
     letter-spacing: 1px;
   }
+  #title .tLine { display: block; }
   #title small {
     display: block; font-family: inherit; font-style: normal;
     font-size: clamp(15px, 2.2vw, 21px); letter-spacing: 6px;
     color: #ffe9b0; margin-top: 4px;
     text-shadow: 0 0 12px rgba(255, 190, 60, 0.6);
   }
+
+  /* 形態控制：右上角大按鈕（聚合／散開／抓照片／音樂） */
+  #morphBar {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: 16px;
+    z-index: 6; display: flex; flex-direction: column; gap: 10px;
+  }
+  .morphBtn {
+    font-family: inherit; color: var(--cream);
+    background: var(--panel); border: 2px solid var(--panel-border);
+    border-radius: 16px; padding: 11px 10px; cursor: pointer;
+    min-width: 128px; text-align: center;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+    transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .morphBtn:active { transform: translateY(2px); }
+  .morphBtn .mLabel { display: block; font-size: 21px; font-weight: 800; line-height: 1.25; }
+  .morphBtn .mSub { display: block; font-size: 13px; line-height: 1.3; color: #d7def2; margin-top: 2px; }
+  .morphBtn.active {
+    background: rgba(255, 209, 102, 0.25);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35), 0 0 18px rgba(255, 190, 60, 0.35);
+  }
+  .morphBtn.active .mLabel { color: var(--gold); }
+
+  /* 設定滑桿：形態按鈕下方，細小一格 */
+  #settingsPanel {
+    background: var(--panel); border: 2px solid var(--panel-border);
+    border-radius: 16px; padding: 10px 12px;
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #settingsPanel h3 {
+    margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 2px;
+    color: var(--gold); text-align: center;
+  }
+  .sliderRow { display: flex; flex-direction: column; gap: 2px; }
+  .sliderRow label { font-size: 14px; font-weight: 700; color: var(--cream); display: flex; justify-content: space-between; }
+  .sliderRow label .sVal { color: var(--gold); font-weight: 800; }
+  .sliderRow input[type="range"] { width: 100%; accent-color: var(--gold); margin: 0; }
 
   /* 底部提示列 */
   #hint {
@@ -117,7 +159,7 @@
     position: fixed; inset: 0; z-index: 20;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 18px; text-align: center; padding: 24px;
-    background: radial-gradient(ellipse at 50% 35%, #16244d 0%, #060a18 70%);
+    background: radial-gradient(ellipse at 50% 35%, #0d0d16 0%, #000000 70%);
   }
   #startOverlay h1 {
     margin: 0; font-size: clamp(34px, 7vw, 60px); color: var(--gold);
@@ -160,7 +202,8 @@
     #camBox { bottom: 96px; }
   }
   @media (max-width: 640px) {
-    #title { left: 14px; }
+    #title { font-size: clamp(24px, 6vw, 34px); }
+    #title small { font-size: 13px; letter-spacing: 4px; }
     #hint { bottom: 158px; padding: 10px 18px; }
     #photoPanel { left: 8px; right: 8px; bottom: 8px; width: auto; padding: 10px 10px 12px; }
     #photoPanel h2 { font-size: 16px; margin-bottom: 8px; }
@@ -171,13 +214,55 @@
     .opt .optSub { font-size: 11px; }
     #camPreview { width: 120px; height: 90px; }
     #camBox { right: 8px; bottom: 158px; }
+    #morphBar { right: 8px; gap: 8px; }
+    .morphBtn { min-width: 104px; padding: 9px 8px; border-radius: 13px; }
+    .morphBtn .mLabel { font-size: 18px; }
+    .morphBtn .mSub { font-size: 12px; }
   }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 
-<div id="title">Merry Christmas<small>聖誕快樂</small></div>
+<div id="title"><span class="tLine">Merry</span><span class="tLine">Christmas</span><small>聖誕快樂</small></div>
+
+<div id="morphBar">
+  <button class="morphBtn active" id="btnGather" type="button">
+    <span class="mLabel">聚合</span>
+    <span class="mSub">砌返聖誕樹 · 空白鍵</span>
+  </button>
+  <button class="morphBtn" id="btnScatter" type="button">
+    <span class="mLabel">散開</span>
+    <span class="mSub">變成星雲 · Z 鍵</span>
+  </button>
+  <button class="morphBtn" id="btnSphere" type="button">
+    <span class="mLabel">圓球</span>
+    <span class="mSub">變成光球 · C 鍵</span>
+  </button>
+  <button class="morphBtn" id="btnGrab" type="button">
+    <span class="mLabel">抓照片</span>
+    <span class="mSub">放大中央相片 · X 鍵</span>
+  </button>
+  <button class="morphBtn" id="btnMusic" type="button">
+    <span class="mLabel">♪ 音樂：關</span>
+    <span class="mSub">聖誕歌 · 即場合成</span>
+  </button>
+  <div id="settingsPanel">
+    <h3>設定</h3>
+    <div class="sliderRow">
+      <label>裝飾密度 <span class="sVal" id="valOrn">100%</span></label>
+      <input type="range" id="sliderOrn" min="0" max="100" value="100" aria-label="裝飾密度">
+    </div>
+    <div class="sliderRow">
+      <label>星塵密度 <span class="sVal" id="valDust">70%</span></label>
+      <input type="range" id="sliderDust" min="0" max="100" value="70" aria-label="星塵密度">
+    </div>
+    <div class="sliderRow">
+      <label>散開轉速 <span class="sVal" id="valSpin">100%</span></label>
+      <input type="range" id="sliderSpin" min="0" max="200" value="100" aria-label="散開轉速">
+    </div>
+  </div>
+</div>
 
 <div id="hint"><span class="dot idle" id="hintDot"></span><span id="hintText">載入聖誕樹中……</span></div>
 
@@ -212,10 +297,10 @@
 
 <div id="startOverlay">
   <h1>🎄 聖誕手勢互動樹</h1>
-  <p class="sub">對住鏡頭揮手，聖誕樹就會跟住你郁<br>郁動手掌，星星粒子會閃爍、飛散</p>
+  <p class="sub">張開手掌：散開　握拳：聚合　捏合：抓照片<br>移動手掌，聖誕樹會跟住你；右上角可以變圓球</p>
   <button id="startBtn" type="button">開始</button>
   <button id="noCamBtn" type="button">唔用鏡頭，直接開始</button>
-  <p class="note">需要使用鏡頭作手勢追蹤，相片只會喺呢部裝置顯示，唔會上載到任何地方。<br>若沒有鏡頭，亦可用滑鼠或觸控拖曳聖誕樹。</p>
+  <p class="note">需要使用鏡頭作手勢追蹤，相片只會喺呢部裝置顯示，唔會上載到任何地方。<br>若沒有鏡頭，亦可用滑鼠或觸控拖曳聖誕樹，右上角按鈕一樣可以聚合、散開、變圓球、抓照片。<br>鍵盤：空白鍵聚合 · Z 散開 · C 圓球 · X 抓照片 · 方向鍵轉動</p>
 </div>
 
 <!-- MediaPipe Hands（手勢追蹤，UMD 版本） -->
@@ -236,6 +321,7 @@ import * as THREE from 'three';
 /* ============================================================
    聖誕手勢互動樹 —— 單一檔案靜態網頁（GitHub Pages 適用）
    Three.js r187 + MediaPipe Hands（手勢追蹤）
+   形態：聚合（聖誕樹）／散開（星雲）／抓照片（放大中央相片）
    ============================================================ */
 
 const hintText = document.getElementById('hintText');
@@ -248,6 +334,15 @@ const optSnapSub = document.getElementById('optSnapSub');
 const optUpload = document.getElementById('optUpload');
 const optStar = document.getElementById('optStar');
 const fileInput = document.getElementById('fileInput');
+const btnGather = document.getElementById('btnGather');
+const btnScatter = document.getElementById('btnScatter');
+const btnSphere = document.getElementById('btnSphere');
+const btnGrab = document.getElementById('btnGrab');
+const btnMusic = document.getElementById('btnMusic');
+
+/* 細熒幕／觸控裝置：減少粒子數目，保持流暢 */
+const IS_SMALL = Math.min(window.innerWidth, window.innerHeight) < 700
+  || (window.matchMedia('(pointer: coarse)').matches && window.innerWidth < 900);
 
 /* 三個相片選項的選取狀態（1 上載 / 2 即場拍照 / 3 星星） */
 function setActiveOpt(id) {
@@ -269,8 +364,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x060a18);
-scene.fog = new THREE.Fog(0x060a18, 18, 34);
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.Fog(0x000000, 18, 40);
 
 const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 4.4, 12.5);
@@ -307,6 +402,39 @@ function makeGlowTexture() {
 const softDot = makeSoftDotTexture();
 const glowTex = makeGlowTexture();
 
+/* ---------------- 形態狀態：聚合／散開／圓球／抓照片 ----------------
+   morph：0 = 完全聚合（聖誕樹），1 = 完全散開（星雲）。
+   sphere：0 = 不是圓球，1 = 完全變成光球（粒子聚成近圓球，加白色光環）。
+   每幀向目標值平滑過渡，粒子位置由樹形、散開位置與圓球位置混合而成。 */
+let mode = 'gather';        // 'gather' | 'scatter' | 'sphere'（抓照片期間仍屬散開）
+let morph = 0;              // 目前混合值 0..1（樹 → 星雲）
+let morphTarget = 0;        // 目標混合值
+let sphere = 0;             // 目前圓球混合值 0..1
+let sphereTarget = 0;       // 目標圓球混合值
+let focused = false;        // 是否正在抓照片（放大中央相片）
+let spinOffset = 0;         // 雲團緩慢自轉的累積角度
+let spinFactor = 1;         // 散開轉速（滑桿設定，1 = 正常）
+
+function refreshMorphButtons() {
+  btnGather.classList.toggle('active', mode === 'gather' && !focused);
+  btnScatter.classList.toggle('active', mode === 'scatter' && !focused);
+  btnSphere.classList.toggle('active', mode === 'sphere' && !focused);
+  btnGrab.classList.toggle('active', focused);
+}
+
+function setMode(next, opts = {}) {
+  if (focused && next !== 'scatter') releaseFocus(); // 切換形態前，先放低相片
+  mode = next;
+  morphTarget = next === 'gather' ? 0 : 1;
+  sphereTarget = next === 'sphere' ? 1 : 0;
+  refreshMorphButtons();
+  if (!opts.quiet) {
+    if (next === 'scatter') setHint('已經散開喇！握拳可以聚合返，捏合可以抓照片', true);
+    else if (next === 'sphere') setHint('已經變成光球喇！握拳可以聚合返，捏合可以抓照片', true);
+    else setHint('已經聚合喇！張開手掌可以散開，捏合可以抓照片', true);
+  }
+}
+
 /* ---------------- 聖誕樹群組 ---------------- */
 const tree = new THREE.Group();
 scene.add(tree);
@@ -323,14 +451,43 @@ const trunk = new THREE.Mesh(
 trunk.position.y = 0.5;
 tree.add(trunk);
 
-/* 粒子聖誕樹：約 4200 粒，綠為主，紅、金點綴 */
-const TREE_COUNT = 4200;
+/* 散開位置：以樹心為中心的鬆散雲團（半徑約 4.3 至 8.5） */
+const CLOUD_C = new THREE.Vector3(0, 4.3, 0);
+function randomCloudPos(minR, maxR) {
+  const v = new THREE.Vector3(
+    Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1
+  );
+  if (v.lengthSq() < 0.01) v.set(1, 0, 0);
+  v.normalize().multiplyScalar(minR + Math.random() * (maxR - minR));
+  v.add(CLOUD_C);
+  v.y = THREE.MathUtils.clamp(v.y, 0.4, 8.8);
+  return v;
+}
+
+/* 粒子聖誕樹：金色為主，白色高光，紅色點綴，少量綠色與橙色
+   （桌面約 9000 粒，細熒幕約 4500 粒） */
+const TREE_COUNT = IS_SMALL ? 4500 : 9000;
 const basePos = new Float32Array(TREE_COUNT * 3);
+const scatterPos = new Float32Array(TREE_COUNT * 3);
+const spherePos = new Float32Array(TREE_COUNT * 3);
 const baseCol = new Float32Array(TREE_COUNT * 3);
 const phase = new Float32Array(TREE_COUNT);
-const GREEN = [[0x2fae5f], [0x37c978], [0x1f9d4d], [0x4ad07f]].map(([h]) => new THREE.Color(h));
-const RED = [0xff5566, 0xff3344, 0xff7070].map((h) => new THREE.Color(h));
-const GOLD = [0xffd166, 0xffc94d, 0xffe08a].map((h) => new THREE.Color(h));
+const GREEN = [[0x2fae5f], [0x37c978]].map(([h]) => new THREE.Color(h));
+const RED = [0xff5566, 0xff3344].map((h) => new THREE.Color(h));
+const GOLD = [0xffd166, 0xffc94d, 0xffe08a, 0xf7b733].map((h) => new THREE.Color(h));
+const WHITE = [0xffffff, 0xfff6d8].map((h) => new THREE.Color(h));
+const ORANGE = [0xff9a3c, 0xff7b2f].map((h) => new THREE.Color(h));
+
+/* 圓球位置：以樹心為中心的近圓球（半徑約 2.6 至 3.4） */
+function randomSpherePos(minR, maxR) {
+  const v = new THREE.Vector3(
+    Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1
+  );
+  if (v.lengthSq() < 0.01) v.set(1, 0, 0);
+  v.normalize().multiplyScalar(minR + Math.random() * (maxR - minR));
+  v.add(CLOUD_C);
+  return v;
+}
 
 for (let i = 0; i < TREE_COUNT; i++) {
   const y = TREE_Y0 + Math.random() * TREE_H;                 // 高度
@@ -340,13 +497,20 @@ for (let i = 0; i < TREE_COUNT; i++) {
   basePos[i * 3] = Math.cos(a) * r;
   basePos[i * 3 + 1] = y;
   basePos[i * 3 + 2] = Math.sin(a) * r;
+  const sp = randomCloudPos(4.3, 8.5);
+  scatterPos[i * 3] = sp.x; scatterPos[i * 3 + 1] = sp.y; scatterPos[i * 3 + 2] = sp.z;
+  const sb = randomSpherePos(2.6, 3.4);
+  spherePos[i * 3] = sb.x; spherePos[i * 3 + 1] = sb.y; spherePos[i * 3 + 2] = sb.z;
   phase[i] = Math.random() * Math.PI * 2;
 
+  // 金色為主：金 55%、白色高光 15%、紅色點綴 12%、綠色 10%、橙色 8%
   const roll = Math.random();
   let col;
-  if (roll < 0.72) col = GREEN[(Math.random() * GREEN.length) | 0];
-  else if (roll < 0.87) col = RED[(Math.random() * RED.length) | 0];
-  else col = GOLD[(Math.random() * GOLD.length) | 0];
+  if (roll < 0.55) col = GOLD[(Math.random() * GOLD.length) | 0];
+  else if (roll < 0.70) col = WHITE[(Math.random() * WHITE.length) | 0];
+  else if (roll < 0.82) col = RED[(Math.random() * RED.length) | 0];
+  else if (roll < 0.92) col = GREEN[(Math.random() * GREEN.length) | 0];
+  else col = ORANGE[(Math.random() * ORANGE.length) | 0];
   baseCol[i * 3] = col.r; baseCol[i * 3 + 1] = col.g; baseCol[i * 3 + 2] = col.b;
 }
 const treeGeo = new THREE.BufferGeometry();
@@ -359,31 +523,160 @@ const treeMat = new THREE.PointsMaterial({
 const treePoints = new THREE.Points(treeGeo, treeMat);
 tree.add(treePoints);
 
-/* 較大的金、紅裝飾粒（約 160 粒） */
-const ORN_COUNT = 160;
-const ornPos = new Float32Array(ORN_COUNT * 3);
-const ornCol = new Float32Array(ORN_COUNT * 3);
+/* 較大的金、紅裝飾粒（會閃爍，散開時一齊飛出） */
+const ORN_COUNT = IS_SMALL ? 140 : 260;
+const ornBasePos = new Float32Array(ORN_COUNT * 3);
+const ornScatterPos = new Float32Array(ORN_COUNT * 3);
+const ornSpherePos = new Float32Array(ORN_COUNT * 3);
+const ornBaseCol = new Float32Array(ORN_COUNT * 3);
+const ornPhase = new Float32Array(ORN_COUNT);
 for (let i = 0; i < ORN_COUNT; i++) {
   const y = TREE_Y0 + 0.4 + Math.random() * (TREE_H - 0.8);
   const rAtY = TREE_R * (1 - (y - TREE_Y0) / TREE_H) + 0.12;
   const a = Math.random() * Math.PI * 2;
   const r = rAtY + 0.06;
-  ornPos[i * 3] = Math.cos(a) * r;
-  ornPos[i * 3 + 1] = y;
-  ornPos[i * 3 + 2] = Math.sin(a) * r;
-  const col = Math.random() < 0.55 ? GOLD[(Math.random() * GOLD.length) | 0] : RED[(Math.random() * RED.length) | 0];
-  ornCol[i * 3] = col.r; ornCol[i * 3 + 1] = col.g; ornCol[i * 3 + 2] = col.b;
+  ornBasePos[i * 3] = Math.cos(a) * r;
+  ornBasePos[i * 3 + 1] = y;
+  ornBasePos[i * 3 + 2] = Math.sin(a) * r;
+  const sp = randomCloudPos(4.5, 8.0);
+  ornScatterPos[i * 3] = sp.x; ornScatterPos[i * 3 + 1] = sp.y; ornScatterPos[i * 3 + 2] = sp.z;
+  const sb = randomSpherePos(2.8, 3.5);
+  ornSpherePos[i * 3] = sb.x; ornSpherePos[i * 3 + 1] = sb.y; ornSpherePos[i * 3 + 2] = sb.z;
+  ornPhase[i] = Math.random() * Math.PI * 2;
+  const col = Math.random() < 0.6 ? GOLD[(Math.random() * GOLD.length) | 0] : RED[(Math.random() * RED.length) | 0];
+  ornBaseCol[i * 3] = col.r; ornBaseCol[i * 3 + 1] = col.g; ornBaseCol[i * 3 + 2] = col.b;
 }
 const ornGeo = new THREE.BufferGeometry();
-ornGeo.setAttribute('position', new THREE.BufferAttribute(ornPos, 3));
-ornGeo.setAttribute('color', new THREE.BufferAttribute(ornCol, 3));
+ornGeo.setAttribute('position', new THREE.BufferAttribute(ornBasePos.slice(), 3));
+ornGeo.setAttribute('color', new THREE.BufferAttribute(ornBaseCol.slice(), 3));
 const ornaments = new THREE.Points(ornGeo, new THREE.PointsMaterial({
   size: 0.17, vertexColors: true, map: softDot, transparent: true,
   depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
 }));
 tree.add(ornaments);
 
-/* 樹頂金星：慢慢自轉 */
+/* 樹頂鑽石：發光的黃色鑽石（旋轉的正方形），慢慢自轉 */
+const topDiamond = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.55),
+  new THREE.MeshStandardMaterial({
+    color: 0xffe066, emissive: 0xffc400, emissiveIntensity: 1.2,
+    metalness: 0.6, roughness: 0.2,
+  })
+);
+topDiamond.position.set(0, TREE_Y0 + TREE_H + 0.35, 0);
+tree.add(topDiamond);
+const topDiamondGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9,
+}));
+topDiamondGlow.scale.set(2.6, 2.6, 1);
+topDiamondGlow.position.copy(topDiamond.position);
+tree.add(topDiamondGlow);
+const starLight = new THREE.PointLight(0xffcc55, 50, 16, 1.8);
+starLight.position.set(0, TREE_Y0 + TREE_H + 0.6, 1.5);
+tree.add(starLight);
+
+/* 樹頂鑽石的光斑：間中在樹身閃一下的強光 */
+const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0,
+}));
+flare.scale.set(3.2, 3.2, 1);
+tree.add(flare);
+let flareTimer = 2.5, flareLife = 0;
+function triggerFlare() {
+  const y = TREE_Y0 + 0.6 + Math.random() * (TREE_H - 1.0);
+  const rAtY = TREE_R * (1 - (y - TREE_Y0) / TREE_H) + 0.12;
+  const a = Math.random() * Math.PI * 2;
+  flare.position.set(Math.cos(a) * rAtY, y, Math.sin(a) * rAtY);
+  flareLife = 1;
+}
+
+/* 樹身上的小扁方塊（金、橄欖綠、藍），散開時一齊飛出 */
+const CUBE_COLORS = [0xd4af37, 0x6b7c2e, 0x2f6fb8];
+const cubes = [];
+{
+  const cubeGeo = new THREE.BoxGeometry(0.16, 0.16, 0.05);
+  for (let i = 0; i < 26; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: CUBE_COLORS[i % CUBE_COLORS.length],
+      emissive: CUBE_COLORS[i % CUBE_COLORS.length], emissiveIntensity: 0.25,
+      metalness: 0.6, roughness: 0.35,
+    });
+    const m = new THREE.Mesh(cubeGeo, mat);
+    const y = TREE_Y0 + 0.6 + Math.random() * (TREE_H - 1.2);
+    const rAtY = TREE_R * (1 - (y - TREE_Y0) / TREE_H) + 0.12;
+    const a = Math.random() * Math.PI * 2;
+    const home = new THREE.Vector3(Math.cos(a) * (rAtY + 0.05), y, Math.sin(a) * (rAtY + 0.05));
+    const sc = randomCloudPos(4.5, 8.0);
+    const sb = randomSpherePos(2.8, 3.5);
+    m.position.copy(home);
+    m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    tree.add(m);
+    cubes.push({ mesh: m, home, scatter: sc, sphere: sb });
+  }
+}
+
+/* 樹底灑出的金色小球（靜止，鋪喺地面） */
+{
+  const ballGeo = new THREE.SphereGeometry(1, 12, 10);
+  const ballMat = new THREE.MeshStandardMaterial({
+    color: 0xffd166, emissive: 0x8a5a00, emissiveIntensity: 0.5,
+    metalness: 0.7, roughness: 0.3,
+  });
+  for (let i = 0; i < 46; i++) {
+    const r = 0.09 + Math.random() * 0.08;
+    const m = new THREE.Mesh(ballGeo, ballMat);
+    const a = Math.random() * Math.PI * 2;
+    const dist = 1.0 + Math.pow(Math.random(), 1.5) * 2.6; // 近樹身密，外圍疏
+    m.position.set(Math.cos(a) * dist, r, Math.sin(a) * dist);
+    m.scale.setScalar(r / 0.13);
+    scene.add(m);
+  }
+}
+
+/* 背景白點（純黑背景上的雪粒／星塵，密度可調） */
+const BG_COUNT = IS_SMALL ? 700 : 1400;
+const bgPos = new Float32Array(BG_COUNT * 3);
+for (let i = 0; i < BG_COUNT; i++) {
+  bgPos[i * 3] = (Math.random() - 0.5) * 34;
+  bgPos[i * 3 + 1] = Math.random() * 13;
+  bgPos[i * 3 + 2] = -8 + Math.random() * 12;
+}
+const bgGeo = new THREE.BufferGeometry();
+bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+const bgStars = new THREE.Points(bgGeo, new THREE.PointsMaterial({
+  size: 0.07, color: 0xffffff, map: softDot, transparent: true, opacity: 0.85,
+  depthWrite: false, sizeAttenuation: true,
+}));
+bgGeo.setDrawRange(0, Math.round(BG_COUNT * 0.7)); // 預設星塵密度 70%
+scene.add(bgStars);
+
+/* 圓球形態的白色光環：圍住光球的閃爍白點圓圈 */
+const RING_COUNT = 240;
+const ringPos = new Float32Array(RING_COUNT * 3);
+const ringCol = new Float32Array(RING_COUNT * 3);
+const ringPhase = new Float32Array(RING_COUNT);
+for (let i = 0; i < RING_COUNT; i++) {
+  const a = (i / RING_COUNT) * Math.PI * 2;
+  const r = 3.9 + (Math.random() - 0.5) * 0.3;
+  ringPos[i * 3] = Math.cos(a) * r;
+  ringPos[i * 3 + 1] = 4.3 + (Math.random() - 0.5) * 0.4;
+  ringPos[i * 3 + 2] = Math.sin(a) * r;
+  ringPhase[i] = Math.random() * Math.PI * 2;
+  ringCol[i * 3] = 1; ringCol[i * 3 + 1] = 1; ringCol[i * 3 + 2] = 1;
+}
+const ringGeo = new THREE.BufferGeometry();
+ringGeo.setAttribute('position', new THREE.BufferAttribute(ringPos, 3));
+ringGeo.setAttribute('color', new THREE.BufferAttribute(ringCol, 3));
+const ringMat = new THREE.PointsMaterial({
+  size: 0.12, vertexColors: true, map: softDot, transparent: true, opacity: 0,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+});
+const ringGroup = new THREE.Group();
+const ringPoints = new THREE.Points(ringGeo, ringMat);
+ringGroup.add(ringPoints);
+scene.add(ringGroup);
+
+/* 五角星形狀（中央星星飾物用） */
 function starShape(points = 5, outer = 0.55, inner = 0.23) {
   const shape = new THREE.Shape();
   for (let i = 0; i < points * 2; i++) {
@@ -395,26 +688,14 @@ function starShape(points = 5, outer = 0.55, inner = 0.23) {
   shape.closePath();
   return shape;
 }
-const topStar = new THREE.Mesh(
-  new THREE.ExtrudeGeometry(starShape(), {
-    depth: 0.16, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1,
-  }),
-  new THREE.MeshStandardMaterial({
-    color: 0xffd166, emissive: 0xffaa00, emissiveIntensity: 0.9,
-    metalness: 0.7, roughness: 0.25,
-  })
-);
-topStar.position.set(0, TREE_Y0 + TREE_H + 0.35, -0.08);
-tree.add(topStar);
-const topStarGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9,
+
+/* 樹身後方的大光暈，令成棵樹更有光感 */
+const treeGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35,
 }));
-topStarGlow.scale.set(2.4, 2.4, 1);
-topStarGlow.position.copy(topStar.position);
-tree.add(topStarGlow);
-const starLight = new THREE.PointLight(0xffcc55, 50, 16, 1.8);
-starLight.position.set(0, TREE_Y0 + TREE_H + 0.6, 1.5);
-tree.add(starLight);
+treeGlow.scale.set(11, 13, 1);
+treeGlow.position.set(0, 4.2, -1.2);
+tree.add(treeGlow);
 
 /* 禮物盒（樹底） */
 function makeGift(w, h, d, boxColor) {
@@ -455,8 +736,10 @@ scene.add(groundGlow);
 
 /* ---------------- 中央相片框（圓形）與預設星星飾物 ---------------- */
 const FRAME_Y = 3.55, FRAME_Z = 1.42, FRAME_R = 0.85;
+const FRAME_HOME = new THREE.Vector3(0, FRAME_Y, FRAME_Z);
+const FRAME_SCATTER = new THREE.Vector3(2.8, 5.4, 1.6); // 散開時相片框飛到雲團入面
 const frameGroup = new THREE.Group();
-frameGroup.position.set(0, FRAME_Y, FRAME_Z);
+frameGroup.position.copy(FRAME_HOME);
 tree.add(frameGroup);
 
 const frameGlow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -514,8 +797,9 @@ const centreStarGlow = new THREE.Sprite(new THREE.SpriteMaterial({
 }));
 centreStarGlow.scale.set(2.6, 2.6, 1);
 centreStar.add(centreStarGlow);
-centreStar.position.set(0, FRAME_Y, FRAME_Z);
+centreStar.position.copy(FRAME_HOME);
 tree.add(centreStar);
+const STAR_SCATTER = new THREE.Vector3(-2.6, 4.8, 1.4); // 散開時星星飛到雲團另一邊
 
 let photoMode = 'star'; // 'star' | 'photo'
 function showStar() {
@@ -574,8 +858,77 @@ fileInput.addEventListener('change', () => {
 /* 選項 3 —— 星星：換返預設金色星星飾物 */
 optStar.addEventListener('click', () => { showStar(); setHint('已經換返金色星星', false); });
 
-/* ---------------- 飄雪 ---------------- */
-const SNOW_COUNT = 900;
+/* ---------------- 抓照片：把中央相片／星星放大到觀眾面前 ----------------
+   做法：將物件由樹群組暫時移到場景層，再以補間動畫飛向鏡頭前方；
+   放低時飛返原位，再放回樹群組。期間其餘粒子保持散開狀態。 */
+const FOCUS_POS = new THREE.Vector3(0, 4.1, 6.6);
+const FOCUS_SCALE = 2.3;
+const focusAnim = { item: null, k: 0, dir: 0, fromPos: new THREE.Vector3(), fromScale: 1, toPos: new THREE.Vector3(), toScale: 1 };
+let focusItem = null; // 正在放大的物件（frameGroup 或 centreStar）
+
+function currentCentreItem() {
+  return photoMode === 'photo' ? frameGroup : centreStar;
+}
+function grabPhoto() {
+  if (focused) { releaseFocus(); return; }
+  const item = currentCentreItem();
+  if (!item.visible) return;
+  focused = true;
+  focusItem = item;
+  // 其餘粒子散開，突出被抓住的相片
+  mode = 'scatter'; morphTarget = 1;
+  scene.attach(item);
+  focusAnim.item = item;
+  focusAnim.k = 0; focusAnim.dir = 1;
+  focusAnim.fromPos.copy(item.position);
+  focusAnim.fromScale = item.scale.x;
+  focusAnim.toPos.copy(FOCUS_POS);
+  focusAnim.toScale = FOCUS_SCALE;
+  item.rotation.set(0, 0, 0);
+  refreshMorphButtons();
+  setHint('已經抓住相片喇！再捏合一下或者張開手掌，就可以放返低', true);
+}
+function releaseFocus() {
+  if (!focused || !focusItem) return;
+  const item = focusItem;
+  focusAnim.item = item;
+  focusAnim.k = 0; focusAnim.dir = -1;
+  focusAnim.fromPos.copy(item.position);
+  focusAnim.fromScale = item.scale.x;
+  // 目標：樹群組內原位對應的世界座標
+  focusAnim.toPos.copy(FRAME_HOME);
+  tree.localToWorld(focusAnim.toPos);
+  focusAnim.toScale = 1;
+  focused = false;
+  focusItem = null;
+  refreshMorphButtons();
+  setHint('已經放返低喇！握拳可以聚合返', true);
+}
+function updateFocus(dt) {
+  if (!focusAnim.item || focusAnim.dir === 0) return;
+  focusAnim.k = Math.min(1, focusAnim.k + dt / 0.6);
+  const e = focusAnim.k < 0.5
+    ? 2 * focusAnim.k * focusAnim.k
+    : 1 - Math.pow(-2 * focusAnim.k + 2, 2) / 2; // easeInOutQuad
+  const item = focusAnim.item;
+  item.position.lerpVectors(focusAnim.fromPos, focusAnim.toPos, e);
+  item.scale.setScalar(THREE.MathUtils.lerp(focusAnim.fromScale, focusAnim.toScale, e));
+  if (focusAnim.k >= 1) {
+    if (focusAnim.dir === -1) {
+      // 飛返原位後放回樹群組，並對準原位
+      tree.attach(item);
+      item.position.copy(FRAME_HOME);
+      item.scale.setScalar(1);
+      item.rotation.set(0, 0, 0);
+      focusAnim.item = null;
+    }
+    focusAnim.dir = 0;
+  }
+}
+btnGrab.addEventListener('click', () => grabPhoto());
+
+/* ---------------- 飄雪（加密） ---------------- */
+const SNOW_COUNT = IS_SMALL ? 800 : 1500;
 const snowPos = new Float32Array(SNOW_COUNT * 3);
 const snowSpeed = new Float32Array(SNOW_COUNT);
 for (let i = 0; i < SNOW_COUNT; i++) {
@@ -592,8 +945,30 @@ const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
 }));
 scene.add(snow);
 
+/* ---------------- 星塵：散開時先出現的閃爍背景粒子 ---------------- */
+const DUST_COUNT = IS_SMALL ? 800 : 1500;
+const dustPos = new Float32Array(DUST_COUNT * 3);
+const dustCol = new Float32Array(DUST_COUNT * 3);
+const dustPhase = new Float32Array(DUST_COUNT);
+for (let i = 0; i < DUST_COUNT; i++) {
+  const p = randomCloudPos(6, 14);
+  dustPos[i * 3] = p.x; dustPos[i * 3 + 1] = p.y; dustPos[i * 3 + 2] = p.z;
+  dustPhase[i] = Math.random() * Math.PI * 2;
+  const c = Math.random() < 0.6 ? GOLD[(Math.random() * GOLD.length) | 0] : new THREE.Color(0xffffff);
+  dustCol[i * 3] = c.r; dustCol[i * 3 + 1] = c.g; dustCol[i * 3 + 2] = c.b;
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+dustGeo.setAttribute('color', new THREE.BufferAttribute(dustCol, 3));
+const dustMat = new THREE.PointsMaterial({
+  size: 0.08, vertexColors: true, map: softDot, transparent: true, opacity: 0,
+  depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true,
+});
+const stardust = new THREE.Points(dustGeo, dustMat);
+scene.add(stardust);
+
 /* ---------------- 手掌附近的閃爍爆發粒子 ---------------- */
-const BURST_COUNT = 150;
+const BURST_COUNT = 220;
 const burstPos = new Float32Array(BURST_COUNT * 3);
 const burstCol = new Float32Array(BURST_COUNT * 3);
 const burstVel = new Float32Array(BURST_COUNT * 3);
@@ -627,6 +1002,86 @@ function emitBurst(p, n) {
   }
 }
 
+/* ---------------- 音樂：即場合成的《Jingle Bells》（公共領域舊歌，無檔案、無版權問題） ----------------
+   以 WebAudio 振盪器即場演奏旋律＋低音，毋須任何音訊檔案。 */
+const MusicBox = (() => {
+  const BEAT = 0.30; // 每拍秒數
+  // 旋律：[MIDI 音高，拍數]，0 為休止。Jingle Bells 副歌。
+  const MELODY = [
+    [64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2],
+    [64, 1], [67, 1], [60, 1], [62, 1], [64, 4],
+    [65, 1], [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 1], [64, 1],
+    [64, 1], [62, 1], [62, 1], [64, 1], [62, 2], [67, 2], [0, 1],
+  ];
+  const TOTAL_BEATS = MELODY.reduce((s, n) => s + n[1], 0);
+  function bassRoot(beat) {
+    if (beat < 16) return 48;   // C
+    if (beat < 24) return 53;   // F
+    if (beat < 28) return 48;   // C
+    return 55;                  // G
+  }
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  let ctx = null, master = null, timer = null, nextTime = 0, beatIdx = 0, notePtr = 0, noteStartBeat = 0;
+  let playing = false;
+
+  function note(midi, time, dur, type, vol) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = midiToFreq(midi);
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vol, time + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, time + Math.max(0.05, dur * 0.95));
+    osc.connect(g); g.connect(master);
+    osc.start(time); osc.stop(time + dur);
+  }
+  function scheduleAhead() {
+    if (!playing) return;
+    while (nextTime < ctx.currentTime + 0.18) {
+      // 旋律：找出目前拍數所屬的音符
+      if (notePtr >= MELODY.length) { notePtr = 0; noteStartBeat = 0; }
+      const [midi, beats] = MELODY[notePtr];
+      if (midi > 0) note(midi, nextTime, beats * BEAT, 'triangle', 0.14);
+      note(bassRoot(beatIdx), nextTime, BEAT * 0.9, 'sine', 0.06);
+      nextTime += BEAT;
+      beatIdx = (beatIdx + 1) % TOTAL_BEATS;
+      noteStartBeat += beats;
+      notePtr += 1;
+    }
+  }
+  function start() {
+    if (playing) return;
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      master.connect(ctx.destination);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    playing = true;
+    nextTime = ctx.currentTime + 0.05;
+    beatIdx = 0; notePtr = 0; noteStartBeat = 0;
+    timer = setInterval(scheduleAhead, 40);
+    scheduleAhead();
+  }
+  function stop() {
+    playing = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    if (master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+    if (master) master.gain.setTargetAtTime(0.9, ctx.currentTime + 0.2, 0.05);
+  }
+  return {
+    get playing() { return playing; },
+    toggle() { if (playing) stop(); else start(); return playing; },
+  };
+})();
+btnMusic.addEventListener('click', () => {
+  const on = MusicBox.toggle();
+  btnMusic.querySelector('.mLabel').textContent = on ? '♪ 音樂：開' : '♪ 音樂：關';
+  btnMusic.classList.toggle('active', on);
+  setHint(on ? '音樂已經開啟，聖誕歌播緊喇' : '音樂已經關閉', false);
+});
+
 /* ---------------- 控制狀態：手勢 / 滑鼠 / 閒置 ---------------- */
 const control = { x: 0, y: 0, active: false, source: 'idle' }; // x,y 為 NDC（-1 至 1）
 let handWorld = new THREE.Vector3(0, 3.5, 0);   // 手掌的世界座標
@@ -634,6 +1089,7 @@ let handLocal = new THREE.Vector3(0, 3.5, 0);   // 手掌在樹群組內的座�
 let handSpeed = 0;
 let lastHandAt = 0;
 let dragExtraY = 0;
+let tiltExtraX = 0;
 let pointerSeen = false;
 
 function handNdcToWorld(nx, ny, out) {
@@ -658,6 +1114,108 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerdown', () => { dragging = true; });
 window.addEventListener('pointerup', () => { dragging = false; });
 window.addEventListener('pointercancel', () => { dragging = false; });
+
+/* 形態按鈕（唔使鏡頭都用到） */
+btnGather.addEventListener('click', () => setMode('gather'));
+btnScatter.addEventListener('click', () => setMode('scatter'));
+btnSphere.addEventListener('click', () => setMode('sphere'));
+
+/* 避免空白鍵重複觸發剛才㩒過的按鈕：㩒完按鈕即移走焦點 */
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (b) b.blur();
+});
+
+/* 設定滑桿：裝飾密度／星塵密度／散開轉速 */
+const sliderOrn = document.getElementById('sliderOrn');
+const sliderDust = document.getElementById('sliderDust');
+const sliderSpin = document.getElementById('sliderSpin');
+sliderOrn.addEventListener('input', () => {
+  const v = Number(sliderOrn.value);
+  document.getElementById('valOrn').textContent = v + '%';
+  ornGeo.setDrawRange(0, Math.round(ORN_COUNT * v / 100));
+  cubes.forEach((c, i) => { c.mesh.visible = i < Math.round(cubes.length * v / 100); });
+});
+sliderDust.addEventListener('input', () => {
+  const v = Number(sliderDust.value);
+  document.getElementById('valDust').textContent = v + '%';
+  bgGeo.setDrawRange(0, Math.round(BG_COUNT * v / 100));
+});
+sliderSpin.addEventListener('input', () => {
+  const v = Number(sliderSpin.value);
+  document.getElementById('valSpin').textContent = v + '%';
+  spinFactor = v / 100;
+});
+
+/* 鍵盤：空白鍵聚合 · Z 散開 · X 抓照片 · 方向鍵轉動 */
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+  const k = e.key;
+  if (k === ' ') { e.preventDefault(); setMode('gather'); }
+  else if (k === 'z' || k === 'Z') setMode('scatter');
+  else if (k === 'c' || k === 'C') setMode('sphere');
+  else if (k === 'x' || k === 'X') grabPhoto();
+  else if (k === 'ArrowLeft') { e.preventDefault(); dragExtraY -= 0.18; }
+  else if (k === 'ArrowRight') { e.preventDefault(); dragExtraY += 0.18; }
+  else if (k === 'ArrowUp') { e.preventDefault(); tiltExtraX = THREE.MathUtils.clamp(tiltExtraX - 0.05, -0.15, 0.15); }
+  else if (k === 'ArrowDown') { e.preventDefault(); tiltExtraX = THREE.MathUtils.clamp(tiltExtraX + 0.05, -0.15, 0.15); }
+});
+
+/* ---------------- 手勢分類：張開手掌／握拳／捏合 ----------------
+   用手部關節點距離判斷（MediaPipe 21 點）：
+   捏合距離 pd = 拇指尖（4）與食指尖（8）距離；
+   張開距離 od = 中指尖（12）與手腕（0）距離。
+   需連續 3 幀一致先切換形態，避免閃爍；手勢切換之間有冷卻時間。 */
+const gestureState = {
+  lastClass: 'none', streak: 0, lastModeAt: 0, lastPinchAt: 0,
+  od: 0, pd: 0,
+};
+const PD_PINCH = 0.055, OD_OPEN = 0.30, OD_FIST = 0.16;
+function classifyGesture(lm) {
+  const dist = (a, b) => Math.hypot(lm[a].x - lm[b].x, lm[a].y - lm[b].y);
+  const pd = dist(4, 8);
+  const od = dist(12, 0);
+  gestureState.pd = pd; gestureState.od = od;
+  if (pd < PD_PINCH) return 'pinch';
+  if (od > OD_OPEN) return 'open';
+  if (od < OD_FIST) return 'fist';
+  return 'none';
+}
+function handleGestureClass(cls) {
+  const now = performance.now();
+  if (cls === gestureState.lastClass) gestureState.streak += 1;
+  else { gestureState.lastClass = cls; gestureState.streak = 1; }
+  if (gestureState.streak < 3 || cls === 'none') return;
+
+  if (cls === 'pinch') {
+    if (now - gestureState.lastPinchAt < 1000) return;
+    if (focused) {
+      // 已抓住相片：再捏合一下即放低
+      gestureState.lastPinchAt = now;
+      releaseFocus();
+    } else {
+      gestureState.lastPinchAt = now;
+      grabPhoto();
+    }
+    return;
+  }
+  if (focused) {
+    // 抓照片期間，張開手掌即放低相片
+    if (cls === 'open' && now - gestureState.lastPinchAt > 800) {
+      gestureState.lastPinchAt = now;
+      releaseFocus();
+    }
+    return;
+  }
+  if (now - gestureState.lastModeAt < 800) return;
+  if (cls === 'open' && mode !== 'scatter') {
+    gestureState.lastModeAt = now;
+    setMode('scatter');
+  } else if (cls === 'fist' && mode !== 'gather') {
+    gestureState.lastModeAt = now;
+    setMode('gather');
+  }
+}
 
 /* ---------------- 鏡頭與 MediaPipe Hands ---------------- */
 let videoStream = null;
@@ -705,6 +1263,7 @@ async function startCamera() {
     control.x = nx; control.y = ny; control.active = true; control.source = 'hand';
     handNdcToWorld(nx, ny, handWorld);
     if (handSpeed > 1.6) emitBurst(handWorld, 3);
+    handleGestureClass(classifyGesture(lm));
   });
   const sendLoop = async () => {
     if (!cameraOn) return;
@@ -716,7 +1275,7 @@ async function startCamera() {
     requestAnimationFrame(sendLoop);
   };
   requestAnimationFrame(sendLoop);
-  setHint('鏡頭模式：請對着鏡頭揮手，移動手掌，聖誕樹會跟隨你', true);
+  setHint('鏡頭模式：張開手掌散開 · 握拳聚合 · 捏合抓照片', true);
 }
 
 /* 選項 2 —— 即場拍照：擷取鏡頭當刻畫面，放入中央圓框（只喺鏡頭開啟時可用） */
@@ -778,7 +1337,7 @@ canvas.addEventListener('webglcontextlost', (e) => {
 canvas.addEventListener('webglcontextrestored', () => {
   hideBanner();
   setHint(control.source === 'hand'
-    ? '鏡頭模式：請對着鏡頭揮手，移動手掌，聖誕樹會跟隨你'
+    ? '鏡頭模式：張開手掌散開 · 握拳聚合 · 捏合抓照片'
     : '滑鼠／觸控模式：移動滑鼠或拖曳，聖誕樹會跟隨你', control.source === 'hand');
 });
 
@@ -787,7 +1346,8 @@ const timer = new THREE.Timer();
 timer.connect(document);
 const treePosAttr = treeGeo.getAttribute('position');
 const treeColAttr = treeGeo.getAttribute('color');
-const tmpV = new THREE.Vector3();
+const ornPosAttr = ornGeo.getAttribute('position');
+const ornColAttr = ornGeo.getAttribute('color');
 let targetRotY = 0, targetRotX = 0;
 let lastBurstAt = 0;
 
@@ -795,6 +1355,16 @@ renderer.setAnimationLoop(() => {
   timer.update();
   const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1);
   const t = timer.getElapsed(); // Timer 用 getElapsed()（Clock 先至係 getElapsedTime）
+
+  /* 形態混合值向目標平滑過渡 */
+  const mk = 1 - Math.exp(-dt * 2.4);
+  morph += (morphTarget - morph) * mk;
+  if (Math.abs(morphTarget - morph) < 0.002) morph = morphTarget;
+  sphere += (sphereTarget - sphere) * mk;
+  if (Math.abs(sphereTarget - sphere) < 0.002) sphere = sphereTarget;
+
+  /* 抓照片動畫 */
+  updateFocus(dt);
 
   /* 手勢逾時：超過 1.5 秒無手掌，回到閒置 */
   if (control.source === 'hand' && performance.now() - lastHandAt > 1500) {
@@ -804,13 +1374,16 @@ renderer.setAnimationLoop(() => {
     else setHint('對住鏡頭揮手，或者移動滑鼠，聖誕樹就會跟住你', false);
   }
 
-  /* 樹的轉向目標 */
+  /* 樹一直慢慢轉：聚合時慢，散開／圓球時較快，轉速受滑桿控制 */
+  const spinRate = (mode === 'gather' ? 0.10 : 0.25) * spinFactor;
+  spinOffset += dt * spinRate;
+  if (spinOffset > Math.PI * 2) spinOffset -= Math.PI * 2;
   if (control.active) {
-    targetRotY = THREE.MathUtils.clamp(control.x, -1, 1) * 0.55 + dragExtraY;
-    targetRotX = THREE.MathUtils.clamp(control.y, -1, 1) * -0.12;
+    targetRotY = THREE.MathUtils.clamp(control.x, -1, 1) * 0.55 + dragExtraY + spinOffset;
+    targetRotX = THREE.MathUtils.clamp(control.y, -1, 1) * -0.12 + tiltExtraX;
   } else {
-    targetRotY = Math.sin(t * 0.25) * 0.18 + dragExtraY; // 閒置時慢慢搖擺
-    targetRotX = 0;
+    targetRotY = Math.sin(t * 0.25) * 0.18 + dragExtraY + spinOffset;
+    targetRotX = tiltExtraX;
   }
   dragExtraY *= Math.max(0, 1 - dt * 0.4); // 拖曳後的額外轉動慢慢回正
   const k = 1 - Math.exp(-dt * 4);
@@ -822,22 +1395,32 @@ renderer.setAnimationLoop(() => {
   handLocal.copy(handWorld);
   tree.worldToLocal(handLocal);
 
-  /* 粒子：輕微搖曳 + 手掌附近推開、閃亮 */
+  /* 粒子：樹形與散開位置混合 + 輕微搖曳 + 閃爍 + 手掌附近推開 */
   const pos = treePosAttr.array, col = treeColAttr.array;
   const influenceR = 1.3, influenceR2 = influenceR * influenceR;
+  const handPush = control.active ? (1 - morph) : 0; // 聚合時先受手掌推動
+  const twFreq = 2 + morph * 2;
   for (let i = 0; i < TREE_COUNT; i++) {
     const i3 = i * 3;
-    const bx = basePos[i3], by = basePos[i3 + 1], bz = basePos[i3 + 2];
-    let px = bx + Math.sin(t * 1.2 + by * 0.9 + phase[i]) * 0.05;
-    let py = by + Math.sin(t * 0.9 + phase[i] * 1.7) * 0.03;
-    let pz = bz + Math.cos(t * 1.1 + by * 0.7 + phase[i]) * 0.05;
+    // 樹形位置（帶搖曳）與散開位置混合
+    const sway = 1 - morph * 0.6;
+    const bx = basePos[i3] + Math.sin(t * 1.2 + basePos[i3 + 1] * 0.9 + phase[i]) * 0.05 * sway;
+    const by = basePos[i3 + 1] + Math.sin(t * 0.9 + phase[i] * 1.7) * 0.03 * sway;
+    const bz = basePos[i3 + 2] + Math.cos(t * 1.1 + basePos[i3 + 1] * 0.7 + phase[i]) * 0.05 * sway;
+    let px = bx + (scatterPos[i3] - bx) * morph;
+    let py = by + (scatterPos[i3 + 1] - by) * morph;
+    let pz = bz + (scatterPos[i3 + 2] - bz) * morph;
+    // 圓球形態：再向圓球位置混合
+    px += (spherePos[i3] - px) * sphere;
+    py += (spherePos[i3 + 1] - py) * sphere;
+    pz += (spherePos[i3 + 2] - pz) * sphere;
     let boost = 0;
-    if (control.active) {
+    if (handPush > 0) {
       const dx = bx - handLocal.x, dy = by - handLocal.y, dz = bz - handLocal.z;
       const d2 = dx * dx + dy * dy + dz * dz;
       if (d2 < influenceR2 && d2 > 0.0001) {
         const d = Math.sqrt(d2);
-        const push = (1 - d / influenceR) * 0.55;
+        const push = (1 - d / influenceR) * 0.55 * handPush;
         const wob = 1 + Math.sin(t * 9 + phase[i] * 3) * 0.35;
         px += (dx / d) * push * wob;
         py += (dy / d) * push * wob;
@@ -846,19 +1429,84 @@ renderer.setAnimationLoop(() => {
       }
     }
     pos[i3] = px; pos[i3 + 1] = py; pos[i3 + 2] = pz;
+    const tw = 0.8 + 0.35 * Math.sin(t * twFreq + phase[i] * 2.2);
     const b = Math.min(1, Math.max(0, boost));
-    col[i3] = Math.min(1, baseCol[i3] + b * 0.9);
-    col[i3 + 1] = Math.min(1, baseCol[i3 + 1] + b * 0.9);
-    col[i3 + 2] = Math.min(1, baseCol[i3 + 2] + b * 0.9);
+    col[i3] = Math.min(1, baseCol[i3] * tw + b * 0.9);
+    col[i3 + 1] = Math.min(1, baseCol[i3 + 1] * tw + b * 0.9);
+    col[i3 + 2] = Math.min(1, baseCol[i3 + 2] * tw + b * 0.9);
   }
   treePosAttr.needsUpdate = true;
   treeColAttr.needsUpdate = true;
 
-  /* 樹頂金星與中央星星慢慢轉 */
-  topStar.rotation.y += dt * 0.8;
-  topStarGlow.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2;
+  /* 裝飾粒：同樣混合 + 各自閃爍 */
+  const opos = ornPosAttr.array, ocol = ornColAttr.array;
+  for (let i = 0; i < ORN_COUNT; i++) {
+    const i3 = i * 3;
+    let ox = ornBasePos[i3] + (ornScatterPos[i3] - ornBasePos[i3]) * morph;
+    let oy = ornBasePos[i3 + 1] + (ornScatterPos[i3 + 1] - ornBasePos[i3 + 1]) * morph;
+    let oz = ornBasePos[i3 + 2] + (ornScatterPos[i3 + 2] - ornBasePos[i3 + 2]) * morph;
+    ox += (ornSpherePos[i3] - ox) * sphere;
+    oy += (ornSpherePos[i3 + 1] - oy) * sphere;
+    oz += (ornSpherePos[i3 + 2] - oz) * sphere;
+    opos[i3] = ox; opos[i3 + 1] = oy; opos[i3 + 2] = oz;
+    const tw = 0.7 + 0.55 * Math.sin(t * 3 + ornPhase[i] * 2.4);
+    ocol[i3] = Math.min(1, ornBaseCol[i3] * tw);
+    ocol[i3 + 1] = Math.min(1, ornBaseCol[i3 + 1] * tw);
+    ocol[i3 + 2] = Math.min(1, ornBaseCol[i3 + 2] * tw);
+  }
+  ornPosAttr.needsUpdate = true;
+  ornColAttr.needsUpdate = true;
+
+  /* 小扁方塊：跟住形態在樹身與雲團／圓球之間移動 */
+  for (const c of cubes) {
+    if (!c.mesh.visible) continue;
+    const hx = c.home.x + (c.scatter.x - c.home.x) * morph;
+    const hy = c.home.y + (c.scatter.y - c.home.y) * morph;
+    const hz = c.home.z + (c.scatter.z - c.home.z) * morph;
+    c.mesh.position.set(
+      hx + (c.sphere.x - hx) * sphere,
+      hy + (c.sphere.y - hy) * sphere,
+      hz + (c.sphere.z - hz) * sphere
+    );
+    c.mesh.rotation.y += dt * (0.3 + morph);
+  }
+
+  /* 中央相片框／星星：未被抓住時，跟住形態在原位與散開位置之間移動 */
+  if (!focused && focusAnim.dir === 0) {
+    const item = photoMode === 'photo' ? frameGroup : centreStar;
+    const other = photoMode === 'photo' ? centreStar : frameGroup;
+    const scatterTarget = photoMode === 'photo' ? FRAME_SCATTER : STAR_SCATTER;
+    const targetScale = 1 + (photoMode === 'photo' ? 0.55 : 0.35) * morph;
+    item.position.lerpVectors(FRAME_HOME, scatterTarget, morph);
+    item.scale.setScalar(targetScale);
+    other.position.copy(FRAME_HOME);
+    other.scale.setScalar(1);
+  }
+
+  /* 樹頂鑽石與中央星星慢慢轉 */
+  topDiamond.rotation.y += dt * 1.2;
+  topDiamond.rotation.x = Math.sin(t * 0.7) * 0.25;
+  topDiamondGlow.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.2;
   centreStar.rotation.z += dt * 0.25;
-  starLight.intensity = 46 + Math.sin(t * 2.2) * 8;
+  starLight.intensity = 46 + Math.sin(t * 2.2) * 8 + flareLife * 60;
+  treeGlow.material.opacity = 0.3 + Math.sin(t * 1.4) * 0.08 + morph * 0.15;
+
+  /* 間中在樹身閃一下強光（黃白色光斑） */
+  flareTimer -= dt;
+  if (flareTimer <= 0) { triggerFlare(); flareTimer = 3.5 + Math.random() * 3.5; }
+  if (flareLife > 0) {
+    flareLife = Math.max(0, flareLife - dt / 0.9);
+    flare.material.opacity = flareLife * 0.95;
+    const fs = 2.2 + (1 - flareLife) * 2.0;
+    flare.scale.set(fs, fs, 1);
+  } else {
+    flare.material.opacity = 0;
+  }
+
+  /* 背景白點輕微閃爍；圓球光環跟住圓球形態出現、轉動、閃爍 */
+  bgStars.material.opacity = 0.7 + Math.sin(t * 1.5) * 0.18;
+  ringMat.opacity = sphere * (0.55 + 0.35 * Math.sin(t * 3));
+  ringGroup.rotation.y += dt * 0.3;
 
   /* 滑鼠模式下，指標郁動都會觸發少量閃爍 */
   if (control.source === 'pointer' && control.active && t - lastBurstAt > 0.25) {
@@ -899,8 +1547,9 @@ renderer.setAnimationLoop(() => {
   }
   snowGeo.getAttribute('position').needsUpdate = true;
 
-  /* 裝飾粒輕微閃爍 */
-  ornaments.material.opacity = 0.85 + Math.sin(t * 3) * 0.15;
+  /* 星塵：散開時先出現、閃爍、緩慢旋轉 */
+  dustMat.opacity = morph * (0.55 + 0.3 * Math.sin(t * 2));
+  stardust.rotation.y += dt * 0.05;
 
   renderer.render(scene, camera);
 });
@@ -910,6 +1559,15 @@ window.__treeApp = {
   get photoMode() { return photoMode; },
   get cameraOn() { return cameraOn; },
   get controlSource() { return control.source; },
+  get mode() { return mode; },
+  get morph() { return morph; },
+  get sphere() { return sphere; },
+  get spinFactor() { return spinFactor; },
+  get focused() { return focused; },
+  get treeCount() { return TREE_COUNT; },
+  get gesture() { return { od: gestureState.od, pd: gestureState.pd }; },
+  setMode, grabPhoto, releaseFocus,
+  get musicPlaying() { return MusicBox.playing; },
   showStar, showPhoto,
 };
 /* #autostart 模式已在上面設定好提示，唔好再覆蓋 */
