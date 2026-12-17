@@ -1002,84 +1002,40 @@ function emitBurst(p, n) {
   }
 }
 
-/* ---------------- 音樂：即場合成的《Jingle Bells》（公共領域舊歌，無檔案、無版權問題） ----------------
-   以 WebAudio 振盪器即場演奏旋律＋低音，毋須任何音訊檔案。 */
+/* ---------------- 音樂：YouTube《Jingle Bells with Lyrics》 ---------------- */
 const MusicBox = (() => {
-  const BEAT = 0.30; // 每拍秒數
-  // 旋律：[MIDI 音高，拍數]，0 為休止。Jingle Bells 副歌。
-  const MELODY = [
-    [64, 1], [64, 1], [64, 2], [64, 1], [64, 1], [64, 2],
-    [64, 1], [67, 1], [60, 1], [62, 1], [64, 4],
-    [65, 1], [65, 1], [65, 1], [65, 1], [65, 1], [64, 1], [64, 1], [64, 1],
-    [64, 1], [62, 1], [62, 1], [64, 1], [62, 2], [67, 2], [0, 1],
-  ];
-  const TOTAL_BEATS = MELODY.reduce((s, n) => s + n[1], 0);
-  function bassRoot(beat) {
-    if (beat < 16) return 48;   // C
-    if (beat < 24) return 53;   // F
-    if (beat < 28) return 48;   // C
-    return 55;                  // G
-  }
-  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  let ctx = null, master = null, timer = null, nextTime = 0, beatIdx = 0, notePtr = 0, noteStartBeat = 0;
-  let playing = false;
-
-  function note(midi, time, dur, type, vol) {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = midiToFreq(midi);
-    g.gain.setValueAtTime(0, time);
-    g.gain.linearRampToValueAtTime(vol, time + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, time + Math.max(0.05, dur * 0.95));
-    osc.connect(g); g.connect(master);
-    osc.start(time); osc.stop(time + dur);
-  }
-  function scheduleAhead() {
-    if (!playing) return;
-    while (nextTime < ctx.currentTime + 0.18) {
-      // 旋律：找出目前拍數所屬的音符
-      if (notePtr >= MELODY.length) { notePtr = 0; noteStartBeat = 0; }
-      const [midi, beats] = MELODY[notePtr];
-      if (midi > 0) note(midi, nextTime, beats * BEAT, 'triangle', 0.14);
-      note(bassRoot(beatIdx), nextTime, BEAT * 0.9, 'sine', 0.06);
-      nextTime += BEAT;
-      beatIdx = (beatIdx + 1) % TOTAL_BEATS;
-      noteStartBeat += beats;
-      notePtr += 1;
-    }
-  }
-  function start() {
-    if (playing) return;
-    if (!ctx) {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = 0.9;
-      master.connect(ctx.destination);
-    }
-    if (ctx.state === 'suspended') ctx.resume();
-    playing = true;
-    nextTime = ctx.currentTime + 0.05;
-    beatIdx = 0; notePtr = 0; noteStartBeat = 0;
-    timer = setInterval(scheduleAhead, 40);
-    scheduleAhead();
-  }
-  function stop() {
-    playing = false;
-    if (timer) { clearInterval(timer); timer = null; }
-    if (master) master.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
-    if (master) master.gain.setTargetAtTime(0.9, ctx.currentTime + 0.2, 0.05);
-  }
+  let player = null, ready = false, playing = false, wantPlay = false;
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px;';
+  holder.innerHTML = '<div id="ytMusic"></div>';
+  document.body.appendChild(holder);
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+  window.onYouTubeIframeAPIReady = () => {
+    player = new YT.Player('ytMusic', {
+      videoId: '3CWJNqyub3o',
+      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: '3CWJNqyub3o', playsinline: 1 },
+      events: { onReady: () => { ready = true; if (wantPlay) { player.playVideo(); playing = true; } } }
+    });
+  };
   return {
     get playing() { return playing; },
-    toggle() { if (playing) stop(); else start(); return playing; },
+    toggle() {
+      wantPlay = !wantPlay;
+      if (ready && player) {
+        if (wantPlay) player.playVideo(); else player.pauseVideo();
+      }
+      playing = wantPlay;
+      return playing;
+    },
   };
 })();
 btnMusic.addEventListener('click', () => {
   const on = MusicBox.toggle();
   btnMusic.querySelector('.mLabel').textContent = on ? '♪ 音樂：開' : '♪ 音樂：關';
   btnMusic.classList.toggle('active', on);
-  setHint(on ? '音樂已經開啟，聖誕歌播緊喇' : '音樂已經關閉', false);
+  setHint(on ? '音樂已經開啟，Jingle Bells 播緊喇' : '音樂已經關閉', false);
 });
 
 /* ---------------- 控制狀態：手勢 / 滑鼠 / 閒置 ---------------- */
